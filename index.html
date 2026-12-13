@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบรายการยืมอุปกรณ์</title>
+<title>ระบบยืม-คืนอุปกรณ์</title>
 
 <style>
 * {
@@ -15,7 +15,7 @@ body {
     margin: 0;
     padding: 20px;
     font-family: Arial, sans-serif;
-    background: #f1f5f9;
+    background: #f0fdf4;
     color: #1e293b;
 }
 
@@ -24,17 +24,21 @@ body {
     margin: auto;
 }
 
+/* HEADER */
+
 .header {
-    background: #14532d;
+    background: linear-gradient(135deg, #14532d, #16a34a);
     color: white;
-    padding: 24px;
-    border-radius: 14px;
-    margin-bottom: 20px;
+    padding: 28px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
 }
 
 .header h1 {
     margin: 0 0 8px;
-    font-size: 25px;
+    font-size: 26px;
 }
 
 .header p {
@@ -42,37 +46,28 @@ body {
     color: #dcfce7;
 }
 
-.toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 15px;
-    flex-wrap: wrap;
+.mascot {
+    position: absolute;
+    right: 25px;
+    top: 12px;
+    font-size: 65px;
 }
 
-button {
-    background: #15803d;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-size: 15px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
+/* CARD */
 
 .card {
     background: white;
-    padding: 18px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px #0000000a;
-    min-width: 0;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px #14532d12;
     margin-bottom: 20px;
+    min-width: 0;
+}
+
+.card-title {
+    color: #166534;
+    margin: 0 0 18px;
+    font-size: 20px;
 }
 
 /* FORM */
@@ -89,23 +84,50 @@ button:disabled {
 
 .form-group input {
     width: 100%;
-    padding: 12px;
+    padding: 13px;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 16px;
 }
 
 .form-group input:focus {
     outline: none;
-    border-color: #15803d;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px #dcfce7;
 }
 
 .form-error {
     color: #dc2626;
     font-size: 13px;
-    margin-top: 5px;
     display: block;
+    margin-top: 5px;
     min-height: 16px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.save-btn {
+    width: 100%;
+    background: #15803d;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.save-btn:hover {
+    background: #166534;
 }
 
 .form-success {
@@ -114,32 +136,23 @@ button:disabled {
     margin-top: 12px;
 }
 
-.form-submit {
-    width: 100%;
-}
+/* TOOLBAR */
 
-/* ERROR */
-
-.error {
-    display: none;
-    background: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
-    padding: 15px;
-    border-radius: 8px;
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-bottom: 15px;
-    overflow-wrap: anywhere;
 }
 
-.error h3 {
-    margin: 0 0 8px;
+.refresh-btn {
+    background: #166534;
+    color: white;
 }
 
-.loading {
-    text-align: center;
-    padding: 30px;
-    color: #64748b;
-}
+/* TABLE */
 
 .table-wrapper {
     width: 100%;
@@ -150,7 +163,7 @@ button:disabled {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 650px;
+    min-width: 720px;
 }
 
 th, td {
@@ -170,45 +183,108 @@ tr:hover td {
     background: #f8fafc;
 }
 
+/* STATUS */
+
 .status {
     display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #dcfce7;
-    color: #166534;
+    padding: 6px 12px;
+    border-radius: 30px;
     font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
-.empty {
+.status-borrowed {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.status-returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-other {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* RETURN BUTTON */
+
+.return-btn {
+    background: #15803d;
+    color: white;
+    padding: 8px 12px;
+    white-space: nowrap;
+}
+
+.return-btn:hover {
+    background: #166534;
+}
+
+.returned-text {
+    color: #15803d;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* ERROR */
+
+.error {
+    display: none;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 15px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.loading, .empty {
     text-align: center;
     padding: 30px;
     color: #64748b;
 }
 
 .footer {
-    margin-top: 15px;
+    text-align: center;
+    margin-top: 20px;
     color: #64748b;
     font-size: 13px;
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
     body {
         padding: 12px;
     }
 
+    .header {
+        padding: 22px;
+    }
+
     .header h1 {
         font-size: 21px;
+        max-width: 75%;
+    }
+
+    .mascot {
+        font-size: 48px;
+        right: 12px;
+        top: 18px;
     }
 
     .card {
-        padding: 12px;
+        padding: 15px;
     }
 
     .toolbar {
         align-items: stretch;
     }
 
-    button {
+    .refresh-btn {
         width: 100%;
     }
 }
@@ -219,20 +295,22 @@ tr:hover td {
 
 <div class="container">
 
+    <!-- HEADER -->
     <div class="header">
-        <h1>ระบบรายการยืมอุปกรณ์</h1>
-        <p>Borrow Equipment Management</p>
+        <div class="mascot">🐻</div>
+        <h1>ระบบยืม-คืนอุปกรณ์</h1>
+        <p>Borrow & Return Equipment Management</p>
     </div>
 
-    <!-- FORM เพิ่มรายการยืม -->
+    <!-- FORM -->
     <div class="card">
 
-        <h3>เพิ่มรายการยืมอุปกรณ์</h3>
+        <h3 class="card-title">📦 เพิ่มรายการยืมอุปกรณ์</h3>
 
         <form id="borrowForm" novalidate>
 
             <div class="form-group">
-                <label for="item">ของที่ยืม (Item)</label>
+                <label for="item">🧰 ของที่ยืม (Item)</label>
 
                 <input
                     type="text"
@@ -244,7 +322,7 @@ tr:hover td {
             </div>
 
             <div class="form-group">
-                <label for="borrower">ผู้ยืม (Borrower)</label>
+                <label for="borrower">👤 ผู้ยืม (Borrower)</label>
 
                 <input
                     type="text"
@@ -257,43 +335,55 @@ tr:hover td {
 
             <button
                 type="submit"
-                class="form-submit"
+                class="save-btn"
                 id="saveBtn"
             >
                 + บันทึกรายการยืม
             </button>
 
-            <div id="formMessage" class="form-success"
-                 role="status" aria-live="polite"></div>
+            <div
+                id="formMessage"
+                class="form-success"
+                role="status"
+                aria-live="polite"
+            ></div>
 
         </form>
-
     </div>
 
+    <!-- TOOLBAR -->
     <div class="toolbar">
         <div>
-            <strong>รายการยืมทั้งหมด</strong>
+            <strong>📋 รายการยืมทั้งหมด</strong>
             <div id="total">กำลังโหลดข้อมูล...</div>
         </div>
 
-        <button id="refreshBtn" onclick="loadData()">
+        <button
+            class="refresh-btn"
+            id="refreshBtn"
+            onclick="loadData()"
+        >
             ↻ รีเฟรชข้อมูล
         </button>
     </div>
 
+    <!-- ERROR -->
     <div id="errorBox" class="error">
-        <h3>เกิดข้อผิดพลาด!</h3>
+        <strong>⚠️ เกิดข้อผิดพลาด!</strong>
         <div id="errorMessage"></div>
     </div>
 
+    <!-- TABLE -->
     <div class="card">
 
         <div id="loading" class="loading">
-            กำลังโหลดข้อมูล...
+            กำลังโหลดข้อมูล... 🐻
         </div>
 
         <div class="table-wrapper">
+
             <table id="borrowTable" style="display:none">
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -301,24 +391,28 @@ tr:hover td {
                         <th>ผู้ยืม</th>
                         <th>สถานะ</th>
                         <th>วันที่สร้างรายการ</th>
+                        <th>จัดการ</th>
                     </tr>
                 </thead>
 
                 <tbody id="borrowBody"></tbody>
+
             </table>
+
         </div>
 
         <div id="empty" class="empty" style="display:none">
-            ยังไม่มีข้อมูลการยืมอุปกรณ์
+            📭 ยังไม่มีข้อมูลการยืมอุปกรณ์
         </div>
 
     </div>
 
     <div class="footer">
-        ระบบเชื่อมต่อฐานข้อมูล Supabase
+        🐻 ระบบจัดการยืม-คืนอุปกรณ์ | Supabase
     </div>
 
 </div>
+
 
 <script>
 
@@ -336,7 +430,20 @@ const TABLE_NAME = "borrow";
 
 
 // ===============================
-// LOAD DATA (ระบบเดิม)
+// ERROR DISPLAY
+// ===============================
+
+function showError(message) {
+
+    document.getElementById("errorBox").style.display = "block";
+
+    document.getElementById("errorMessage").textContent = message;
+
+}
+
+
+// ===============================
+// LOAD DATA
 // ===============================
 
 async function loadData() {
@@ -345,7 +452,6 @@ async function loadData() {
     const table = document.getElementById("borrowTable");
     const body = document.getElementById("borrowBody");
     const errorBox = document.getElementById("errorBox");
-    const errorMessage = document.getElementById("errorMessage");
     const empty = document.getElementById("empty");
     const total = document.getElementById("total");
     const refreshBtn = document.getElementById("refreshBtn");
@@ -375,13 +481,7 @@ async function loadData() {
         );
 
         if (!response.ok) {
-
-            const errorData = await response.text();
-
-            throw new Error(
-                `HTTP ${response.status}: ${errorData}`
-            );
-
+            throw new Error(await response.text());
         }
 
         const data = await response.json();
@@ -392,22 +492,20 @@ async function loadData() {
             `พบข้อมูลทั้งหมด ${data.length} รายการ`;
 
         if (data.length === 0) {
-
             empty.style.display = "block";
             return;
-
         }
 
-        data.forEach(item => {
+        data.forEach(record => {
 
             const tr = document.createElement("tr");
 
             const values = [
-                item.id,
-                item.item,
-                item.borrower,
-                item.status,
-                formatDate(item.created_at)
+                record.id,
+                record.item,
+                record.borrower,
+                record.status,
+                formatDate(record.created_at)
             ];
 
             values.forEach((value, index) => {
@@ -417,8 +515,11 @@ async function loadData() {
                 if (index === 3) {
 
                     const span = document.createElement("span");
-                    span.className = "status";
+
+                    span.className = getStatusClass(value);
+
                     span.textContent = value ?? "-";
+
                     td.appendChild(span);
 
                 } else {
@@ -431,6 +532,39 @@ async function loadData() {
 
             });
 
+            // ปุ่มจัดการสถานะ
+            const actionTd = document.createElement("td");
+
+            if (record.status === "ยืมอยู่") {
+
+                const returnBtn = document.createElement("button");
+
+                returnBtn.className = "return-btn";
+                returnBtn.textContent = "✓ ยืนยันคืน";
+
+                returnBtn.onclick = () => {
+                    markReturned(record.id);
+                };
+
+                actionTd.appendChild(returnBtn);
+
+            } else if (record.status === "คืนแล้ว") {
+
+                const returned = document.createElement("span");
+
+                returned.className = "returned-text";
+                returned.textContent = "✓ คืนแล้ว";
+
+                actionTd.appendChild(returned);
+
+            } else {
+
+                actionTd.textContent = "-";
+
+            }
+
+            tr.appendChild(actionTd);
+
             body.appendChild(tr);
 
         });
@@ -442,8 +576,7 @@ async function loadData() {
         loading.style.display = "none";
         table.style.display = "none";
 
-        errorBox.style.display = "block";
-        errorMessage.textContent = error.message;
+        showError(error.message);
 
         total.textContent = "ไม่สามารถโหลดข้อมูลได้";
 
@@ -460,7 +593,26 @@ async function loadData() {
 
 
 // ===============================
-// INSERT DATA (ระบบใหม่)
+// STATUS COLOR
+// ===============================
+
+function getStatusClass(status) {
+
+    if (status === "ยืมอยู่") {
+        return "status status-borrowed";
+    }
+
+    if (status === "คืนแล้ว") {
+        return "status status-returned";
+    }
+
+    return "status status-other";
+
+}
+
+
+// ===============================
+// INSERT DATA
 // ===============================
 
 document.getElementById("borrowForm")
@@ -480,12 +632,10 @@ document.getElementById("borrowForm")
     const item = itemInput.value.trim();
     const borrower = borrowerInput.value.trim();
 
-    // ล้างข้อความเตือนเดิม
     itemError.textContent = "";
     borrowerError.textContent = "";
     formMessage.textContent = "";
 
-    // ตรวจสอบข้อมูล
     let valid = true;
 
     if (!item) {
@@ -526,31 +676,22 @@ document.getElementById("borrowForm")
         );
 
         if (!response.ok) {
-
-            const errorData = await response.text();
-
-            throw new Error(
-                `HTTP ${response.status}: ${errorData}`
-            );
-
+            throw new Error(await response.text());
         }
 
-        // บันทึกสำเร็จ
-        formMessage.textContent =
-            "บันทึกรายการสำเร็จ!";
+        formMessage.style.color = "#15803d";
+        formMessage.textContent = "✓ บันทึกรายการสำเร็จ!";
 
-        // ล้างข้อมูลในฟอร์ม
         document.getElementById("borrowForm").reset();
 
-        // โหลดรายการใหม่
         await loadData();
 
     } catch (error) {
 
+        formMessage.style.color = "#dc2626";
+
         formMessage.textContent =
             "บันทึกไม่สำเร็จ: " + error.message;
-
-        formMessage.style.color = "#dc2626";
 
         console.error("Insert Error:", error);
 
@@ -565,7 +706,58 @@ document.getElementById("borrowForm")
 
 
 // ===============================
-// FORMAT DATE (ระบบเดิม)
+// MARK AS RETURNED
+// ===============================
+
+async function markReturned(id) {
+
+    const confirmed = confirm(
+        "ยืนยันว่าอุปกรณ์ชิ้นนี้ได้รับคืนแล้วใช่หรือไม่?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?id=eq.${encodeURIComponent(id)}`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify({
+                    status: "คืนแล้ว"
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        alert("✓ บันทึกการคืนอุปกรณ์เรียบร้อยแล้ว");
+
+        await loadData();
+
+    } catch (error) {
+
+        showError("แก้ไขสถานะไม่สำเร็จ: " + error.message);
+
+        console.error("Update Error:", error);
+
+    }
+
+}
+
+
+// ===============================
+// FORMAT DATE
 // ===============================
 
 function formatDate(date) {
@@ -583,14 +775,15 @@ function formatDate(date) {
         month: "short",
         day: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        timeZone: "Asia/Bangkok"
     });
 
 }
 
 
 // ===============================
-// START (ระบบเดิม)
+// START
 // ===============================
 
 loadData();
