@@ -82,7 +82,8 @@ body {
     margin-bottom: 7px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
     width: 100%;
     padding: 13px;
     border: 1px solid #cbd5e1;
@@ -90,7 +91,8 @@ body {
     font-size: 16px;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
     outline: none;
     border-color: #16a34a;
     box-shadow: 0 0 0 3px #dcfce7;
@@ -163,7 +165,7 @@ button:disabled {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 720px;
+    min-width: 850px;
 }
 
 th, td {
@@ -209,23 +211,45 @@ tr:hover td {
     color: #334155;
 }
 
-/* RETURN BUTTON */
+/* ACTION BUTTONS */
 
-.return-btn {
-    background: #15803d;
-    color: white;
-    padding: 8px 12px;
+.action-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.action-buttons button {
+    padding: 8px 10px;
+    font-size: 12px;
     white-space: nowrap;
 }
 
-.return-btn:hover {
-    background: #166534;
+.edit-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
 }
 
-.returned-text {
-    color: #15803d;
-    font-weight: bold;
-    white-space: nowrap;
+.edit-btn:hover {
+    background: #bfdbfe;
+}
+
+.status-btn {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-btn:hover {
+    background: #bbf7d0;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.delete-btn:hover {
+    background: #fecaca;
 }
 
 /* ERROR */
@@ -252,6 +276,65 @@ tr:hover td {
     margin-top: 20px;
     color: #64748b;
     font-size: 13px;
+}
+
+/* EDIT MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px #0003;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-title {
+    margin: 0 0 20px;
+    color: #166534;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.modal-buttons button {
+    flex: 1;
+}
+
+.update-btn {
+    background: #15803d;
+    color: white;
+}
+
+.cancel-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.modal-message {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #dc2626;
 }
 
 /* MOBILE */
@@ -287,6 +370,10 @@ tr:hover td {
     .refresh-btn {
         width: 100%;
     }
+
+    .modal-content {
+        padding: 18px;
+    }
 }
 </style>
 </head>
@@ -302,7 +389,7 @@ tr:hover td {
         <p>Borrow & Return Equipment Management</p>
     </div>
 
-    <!-- FORM -->
+    <!-- ADD FORM -->
     <div class="card">
 
         <h3 class="card-title">📦 เพิ่มรายการยืมอุปกรณ์</h3>
@@ -409,6 +496,82 @@ tr:hover td {
 
     <div class="footer">
         🐻 ระบบจัดการยืม-คืนอุปกรณ์ | Supabase
+    </div>
+
+</div>
+
+
+<!-- EDIT MODAL -->
+
+<div class="modal" id="editModal">
+
+    <div class="modal-content">
+
+        <h3 class="modal-title">✏️ แก้ไขรายการยืม</h3>
+
+        <form id="editForm" novalidate>
+
+            <input type="hidden" id="editId">
+
+            <div class="form-group">
+
+                <label for="editItem">🧰 ของที่ยืม</label>
+
+                <input
+                    type="text"
+                    id="editItem"
+                    placeholder="ชื่ออุปกรณ์"
+                >
+
+                <span class="form-error" id="editItemError"></span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="editBorrower">👤 ผู้ยืม</label>
+
+                <input
+                    type="text"
+                    id="editBorrower"
+                    placeholder="ชื่อผู้ยืม"
+                >
+
+                <span class="form-error" id="editBorrowerError"></span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="editStatus">📌 สถานะ</label>
+
+                <select id="editStatus">
+                    <option value="ยืมอยู่">ยืมอยู่</option>
+                    <option value="คืนแล้ว">คืนแล้ว</option>
+                </select>
+
+            </div>
+
+            <div class="modal-buttons">
+
+                <button type="submit" class="update-btn" id="updateBtn">
+                    บันทึกการแก้ไข
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    onclick="closeEditModal()"
+                >
+                    ยกเลิก
+                </button>
+
+            </div>
+
+            <div id="editMessage" class="modal-message"></div>
+
+        </form>
+
     </div>
 
 </div>
@@ -532,36 +695,62 @@ async function loadData() {
 
             });
 
-            // ปุ่มจัดการสถานะ
+            // ACTION BUTTONS
+
             const actionTd = document.createElement("td");
+
+            const actionGroup = document.createElement("div");
+            actionGroup.className = "action-buttons";
+
+            // EDIT BUTTON
+
+            const editBtn = document.createElement("button");
+
+            editBtn.className = "edit-btn";
+            editBtn.textContent = "✏️ แก้ไข";
+
+            editBtn.onclick = () => {
+                openEditModal(record);
+            };
+
+            actionGroup.appendChild(editBtn);
+
+            // STATUS BUTTON
+
+            const statusBtn = document.createElement("button");
+
+            statusBtn.className = "status-btn";
 
             if (record.status === "ยืมอยู่") {
 
-                const returnBtn = document.createElement("button");
-
-                returnBtn.className = "return-btn";
-                returnBtn.textContent = "✓ ยืนยันคืน";
-
-                returnBtn.onclick = () => {
-                    markReturned(record.id);
-                };
-
-                actionTd.appendChild(returnBtn);
-
-            } else if (record.status === "คืนแล้ว") {
-
-                const returned = document.createElement("span");
-
-                returned.className = "returned-text";
-                returned.textContent = "✓ คืนแล้ว";
-
-                actionTd.appendChild(returned);
+                statusBtn.textContent = "🔄 คืนแล้ว";
 
             } else {
 
-                actionTd.textContent = "-";
+                statusBtn.textContent = "🔄 ยืมอยู่";
 
             }
+
+            statusBtn.onclick = () => {
+                toggleStatus(record.id, record.status);
+            };
+
+            actionGroup.appendChild(statusBtn);
+
+            // DELETE BUTTON
+
+            const deleteBtn = document.createElement("button");
+
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "🗑️ ลบ";
+
+            deleteBtn.onclick = () => {
+                deleteRecord(record.id, record.item);
+            };
+
+            actionGroup.appendChild(deleteBtn);
+
+            actionTd.appendChild(actionGroup);
 
             tr.appendChild(actionTd);
 
@@ -706,13 +895,147 @@ document.getElementById("borrowForm")
 
 
 // ===============================
-// MARK AS RETURNED
+// OPEN EDIT MODAL
 // ===============================
 
-async function markReturned(id) {
+function openEditModal(record) {
+
+    document.getElementById("editId").value = record.id;
+
+    document.getElementById("editItem").value =
+        record.item ?? "";
+
+    document.getElementById("editBorrower").value =
+        record.borrower ?? "";
+
+    document.getElementById("editStatus").value =
+        record.status === "คืนแล้ว" ? "คืนแล้ว" : "ยืมอยู่";
+
+    document.getElementById("editItemError").textContent = "";
+    document.getElementById("editBorrowerError").textContent = "";
+    document.getElementById("editMessage").textContent = "";
+
+    document.getElementById("editModal").classList.add("show");
+
+}
+
+
+// ===============================
+// CLOSE EDIT MODAL
+// ===============================
+
+function closeEditModal() {
+
+    document.getElementById("editModal").classList.remove("show");
+
+}
+
+
+// ===============================
+// UPDATE RECORD
+// ===============================
+
+document.getElementById("editForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById("editId").value;
+
+    const item = document.getElementById("editItem").value.trim();
+
+    const borrower =
+        document.getElementById("editBorrower").value.trim();
+
+    const status = document.getElementById("editStatus").value;
+
+    const itemError = document.getElementById("editItemError");
+    const borrowerError = document.getElementById("editBorrowerError");
+
+    const updateBtn = document.getElementById("updateBtn");
+    const editMessage = document.getElementById("editMessage");
+
+    itemError.textContent = "";
+    borrowerError.textContent = "";
+    editMessage.textContent = "";
+
+    let valid = true;
+
+    if (!item) {
+        itemError.textContent = "กรุณากรอกชื่ออุปกรณ์";
+        valid = false;
+    }
+
+    if (!borrower) {
+        borrowerError.textContent = "กรุณากรอกชื่อผู้ยืม";
+        valid = false;
+    }
+
+    if (!valid) return;
+
+    updateBtn.disabled = true;
+    updateBtn.textContent = "กำลังบันทึก...";
+
+    try {
+
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?id=eq.${encodeURIComponent(id)}`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify({
+                    item: item,
+                    borrower: borrower,
+                    status: status
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        closeEditModal();
+
+        await loadData();
+
+        alert("✓ แก้ไขรายการเรียบร้อยแล้ว");
+
+    } catch (error) {
+
+        editMessage.textContent =
+            "แก้ไขไม่สำเร็จ: " + error.message;
+
+        console.error("Edit Error:", error);
+
+    } finally {
+
+        updateBtn.disabled = false;
+        updateBtn.textContent = "บันทึกการแก้ไข";
+
+    }
+
+});
+
+
+// ===============================
+// TOGGLE STATUS
+// ===============================
+
+async function toggleStatus(id, currentStatus) {
+
+    const newStatus =
+        currentStatus === "ยืมอยู่" ? "คืนแล้ว" : "ยืมอยู่";
 
     const confirmed = confirm(
-        "ยืนยันว่าอุปกรณ์ชิ้นนี้ได้รับคืนแล้วใช่หรือไม่?"
+        `ต้องการเปลี่ยนสถานะเป็น "${newStatus}" ใช่หรือไม่?`
     );
 
     if (!confirmed) return;
@@ -732,7 +1055,7 @@ async function markReturned(id) {
                 },
 
                 body: JSON.stringify({
-                    status: "คืนแล้ว"
+                    status: newStatus
                 })
             }
         );
@@ -741,15 +1064,59 @@ async function markReturned(id) {
             throw new Error(await response.text());
         }
 
-        alert("✓ บันทึกการคืนอุปกรณ์เรียบร้อยแล้ว");
+        await loadData();
+
+    } catch (error) {
+
+        showError("เปลี่ยนสถานะไม่สำเร็จ: " + error.message);
+
+        console.error("Status Error:", error);
+
+    }
+
+}
+
+
+// ===============================
+// DELETE RECORD
+// ===============================
+
+async function deleteRecord(id, item) {
+
+    const confirmed = confirm(
+        `⚠️ ยืนยันการลบรายการ "${item}" หรือไม่?\n\nข้อมูลนี้จะถูกลบออกจากฐานข้อมูลจริง และไม่สามารถกู้คืนผ่านหน้านี้ได้`
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?id=eq.${encodeURIComponent(id)}`,
+            {
+                method: "DELETE",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${SUPABASE_KEY}`,
+                    "Prefer": "return=minimal"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        alert("✓ ลบรายการเรียบร้อยแล้ว");
 
         await loadData();
 
     } catch (error) {
 
-        showError("แก้ไขสถานะไม่สำเร็จ: " + error.message);
+        showError("ลบรายการไม่สำเร็จ: " + error.message);
 
-        console.error("Update Error:", error);
+        console.error("Delete Error:", error);
 
     }
 
